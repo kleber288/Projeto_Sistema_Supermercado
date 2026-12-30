@@ -1,119 +1,83 @@
-# Mercado Fácil — supermercado on-line com Flask
+# Mercado Fácil — sistema de supermercado
 
-Projeto didático completo para aulas de desenvolvimento web. Demonstra uma aplicação Flask organizada no padrão MVC, com autenticação por sessão, middleware `before_request`, SQLite, templates Jinja2 e exportação para Excel.
+**Aplicação web didática de gestão de produtos, estoque e compras, desenvolvida em Python com Flask e arquitetura MVC.**
+
+O projeto simula o fluxo de um pequeno supermercado: do cadastro e controle de produtos à finalização de compras, registro de histórico e exportação de informações para Excel.
 
 ## Funcionalidades
 
-- login, logout e cadastro de usuários com senha criptografada;
-- middleware que protege todas as páginas privadas;
-- CRUD completo de produtos, pesquisa e controle de estoque;
-- carrinho de compras armazenado na sessão;
-- finalização transacional, com baixa automática do estoque;
-- data e hora automáticas registradas pelo SQLite;
-- histórico, detalhes e impressão de comprovante;
-- exportação de produtos e compras para `.xlsx`;
-- layout responsivo para computador, tablet e celular;
-- testes automatizados do fluxo principal.
+- Cadastro, login e logout de usuários, com hash de senha e autenticação por sessão.
+- CRUD de produtos, pesquisa e controle de estoque.
+- Carrinho de compras armazenado na sessão.
+- Finalização transacional com baixa automática de estoque.
+- Histórico de compras e impressão de comprovantes.
+- Exportação de produtos e compras para planilhas Excel (`.xlsx`).
+- Interface responsiva para computador, tablet e celular.
+- Testes automatizados dos fluxos principais.
 
-## Organização MVC
+## Tecnologias e conceitos
+
+Python · Flask · SQLite · Jinja2 · HTML · CSS · openpyxl · pytest · MVC
+
+## Arquitetura
 
 ```text
-supermercado_online/
-├── app.py                 # fábrica da aplicação e middleware
-├── config.py              # configurações
-├── database.py            # conexão e esquema SQLite
-├── utils.py               # moeda e filtros Jinja2
-├── controllers/           # Controllers (rotas/Blueprints)
-├── models/                # Models (consultas e regras de dados)
-├── templates/             # Views Jinja2
-├── static/style.css       # interface responsiva
-├── instance/              # banco local criado automaticamente
-├── exports/               # reservado para exportações locais
-└── tests/                 # testes de integração
+Projeto_Sistema_Supermercado/
+├── app.py            # Fábrica da aplicação e middleware
+├── config.py         # Configuração
+├── database.py       # Banco e esquema SQLite
+├── controllers/      # Rotas e Blueprints
+├── models/           # Consultas e persistência
+├── templates/        # Views Jinja2
+├── static/           # Estilos
+├── instance/         # Banco local criado na execução
+├── exports/          # Diretório para exportações locais
+└── tests/            # Testes de integração
 ```
 
-No Flask, os templates representam a camada View. Os Blueprints em `controllers/` recebem as requisições e coordenam os Models. Os arquivos em `models/` concentram acesso ao banco e regras de persistência.
+Os Controllers recebem requisições e coordenam os Models; os Models concentram as regras de persistência e os templates representam a camada View. O middleware protege as páginas privadas.
 
-## Instalação no Linux com venv
+## Como executar
 
-Requer Python 3.10 ou mais recente. No Ubuntu/Debian, instale o suporte a ambientes virtuais caso ainda não esteja disponível:
+Requisitos: Python 3.10 ou mais recente.
 
 ```bash
-sudo apt update
-sudo apt install python3 python3-venv python3-pip
+git clone https://github.com/kleber288/Projeto_Sistema_Supermercado.git
+cd Projeto_Sistema_Supermercado
+python -m venv .venv
 ```
 
-Entre na pasta do projeto e crie o ambiente:
+Ative o ambiente virtual:
+
+- Linux/macOS: `source .venv/bin/activate`
+- Windows (PowerShell): `.\.venv\Scripts\Activate.ps1`
+
+Depois:
 
 ```bash
-cd supermercado_online
-python3 -m venv venv
-source venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-Execute a aplicação:
-
-```bash
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-Abra `http://127.0.0.1:5000` no navegador.
+Abra http://127.0.0.1:5000. Na tela de login, você pode cadastrar um usuário de demonstração para testar a aplicação localmente. O SQLite cria o banco e as tabelas necessários durante a inicialização.
 
-O banco `instance/supermercado.db` e todas as tabelas são criados automaticamente no primeiro início. O acesso inicial é:
-
-- usuário: `admin`
-- senha: `admin123`
-
-Cadastre uma conta própria e troque a chave da sessão antes de publicar a aplicação. Para sair do ambiente virtual, execute `deactivate`.
-
-## Executar os testes
-
-Com o ambiente virtual ativo:
+## Testes
 
 ```bash
-pytest -q
+python -m pytest -q
 ```
 
-Os testes usam bancos temporários e não alteram o banco utilizado em aula.
+A suíte contém testes de autenticação, proteção de páginas privadas, registro de compras, cadastro, edição/exclusão de produtos e exportações Excel. Os testes usam bancos temporários, preservando os dados da aplicação local.
 
-## Configuração segura
+## Decisões técnicas
 
-Para uma aula local, a configuração padrão funciona sem ajustes. Em uma implantação real, defina uma chave longa e aleatória:
+- Valores monetários são armazenados em centavos (inteiros), evitando erros de arredondamento de ponto flutuante.
+- A finalização da compra utiliza uma transação no banco para manter a consistência do estoque.
+- Operações de exclusão, logout e finalização são feitas por POST.
+- Planilhas são geradas em memória, evitando conflitos em exportações simultâneas.
 
-```bash
-export SECRET_KEY="uma-chave-longa-aleatoria-e-secreta"
-python app.py
-```
+## Segurança e uso
 
-O servidor iniciado por `python app.py` é voltado ao desenvolvimento e não deve ser exposto diretamente na internet.
+Este é um projeto didático para desenvolvimento local. Antes de qualquer exposição na internet, revise e remova as credenciais iniciais de demonstração, configure uma `SECRET_KEY` forte e privada, proteja o banco e utilize um servidor adequado à produção. Não publique arquivos de configuração com segredos, bancos locais ou planilhas exportadas com dados reais.
 
-## Publicar o código no GitHub
-
-Crie primeiro um repositório vazio no GitHub. Depois, dentro da pasta do projeto:
-
-```bash
-git init
-git add .
-git commit -m "Projeto inicial do supermercado online"
-git branch -M main
-git remote add origin https://github.com/SEU_USUARIO/supermercado_online.git
-git push -u origin main
-```
-
-O `.gitignore` impede o envio do ambiente virtual, banco local, caches, segredos e planilhas exportadas.
-
-## Roteiro sugerido para a aula
-
-1. Apresente `create_app()` e o registro dos Blueprints em `app.py`.
-2. Mostre como `before_request` verifica a sessão antes de cada rota privada.
-3. Compare responsabilidades entre Controller, Model e View.
-4. Cadastre um produto e acompanhe a escrita no SQLite.
-5. Adicione itens ao carrinho e observe os dados da sessão.
-6. Finalize a compra e explique a transação e a baixa de estoque.
-7. Exporte as planilhas e execute `pytest -q` para demonstrar verificação automática.
-
-## Observações
-
-Valores monetários são armazenados em centavos (inteiros), evitando erros de arredondamento de `float`. Exclusão, logout e finalização usam POST, para impedir alterações acidentais por simples abertura de links. As exportações são geradas em memória, evitando conflito entre usuários simultâneos.
+**Autor:** [Kleber da Silva Pires](https://github.com/kleber288) · [LinkedIn](https://www.linkedin.com/in/kleber-da-silva-pires-0b7176378/)
