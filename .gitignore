@@ -1,0 +1,26 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Dados locais e exportações
+instance/*
+!instance/.gitkeep
+exports/*
+!exports/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+*.xlsx
+*.log
+
+# Configuração local e segredos
+.env
+.env.*
+!.env.example
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
